@@ -48,6 +48,7 @@ func main() {
 	app.Post("/signup", userHandler.CreateUser)
 	app.Post("/login", userHandler.Login)
 	app.Post("/verify", userHandler.VerifyToken)
+	app.Get("/verify", userHandler.VerifyToken)
 	app.Start()
 }
 

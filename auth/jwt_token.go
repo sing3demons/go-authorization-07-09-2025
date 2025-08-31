@@ -17,6 +17,13 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+type JWTAuth struct{}
+
+type AuthService interface {
+	GenerateJWT(header, payload any, privateKeyPEM string) (string, error)
+	VerifyJWT(tokenStr string, publicKeyPEM string) (*jwt.Token, error)
+}
+
 func LoadRSAPrivateKeyFromEnv(keyPEM string) (*rsa.PrivateKey, error) {
 	keyPEM = strings.TrimSpace(keyPEM)
 	if keyPEM == "" {
@@ -88,12 +95,6 @@ func encodeMap(m any) (string, error) {
 		return "", err
 	}
 	return base64UrlEncode(b), nil
-}
-
-type JWTAuth struct{}
-
-type AuthService interface {
-	GenerateJWT(header, payload any, privateKeyPEM string) (string, error)
 }
 
 func (JWTAuth) GenerateJWT(header, payload any, privateKeyPEM string) (string, error) {

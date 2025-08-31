@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/sing3demons/go-authorization/users/model"
 	"github.com/sing3demons/go-authorization/users/service"
 	"github.com/sing3demons/go-common-kp/kp/pkg/kp"
@@ -49,6 +50,13 @@ func (a *MockAuth) GenerateJWT(header, payload any, privateKeyPEM string) (strin
 	}
 
 	return "mocked.jwt.token", nil
+}
+func (a *MockAuth) VerifyJWT(tokenStr string, publicKeyPEM string) (*jwt.Token, error) {
+	if a.err != nil {
+		return nil, a.err
+	}
+
+	return &jwt.Token{}, nil
 }
 
 func TestCreateUser(t *testing.T) {

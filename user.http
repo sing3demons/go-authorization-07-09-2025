@@ -12,6 +12,7 @@ Content-Type: application/json
 }
 
 ###
+# @name auth
 POST {{uri}}/login HTTP/1.1
 Content-Type: application/json
 
@@ -20,11 +21,17 @@ Content-Type: application/json
   "password": "securepassword",
   "phone": "1234567890"
 }
+### Get Token ###
+@token = {{auth.response.body.$.token}}
 
 ###
 POST {{uri}}/verify HTTP/1.1
 Content-Type: application/json
 
 {
-  "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFsaWNlQGV4YW1wbGUuY29tIiwiZXhwIjoxNzU2NjI0Njg2LCJzdWIiOiI2OGIzMDdiYzk5YTJiNDQ3ZjA1MjIzMGQifQ.HO7WTKBV5uSMkY8-6TSBN1iKnslypnExKabFoMo6h8cCI54Rur6v87oF-h_ufv--LDIYT8_YsoNnxoABCbJkim8MLQbimRIzBHFYT3PZBcG0tH8XtAFnP4DYOil4iejWFee5AbKsSdNCWIQP7SLFURC8PucxuFVSWgRW13l-zK1fLyzGwvNtYK-dVkx6sPMGNQA4dAmKK16Pxw2uHMmR_-GDUl-xT7_AvuN7mBymoPExna2mqDYb8LcUDSlt0jP1Voe3KMTgi6RvjZarK2KEB1qsC37ceOVVCOibFaP3fL44-LJHU-X-FbbBFtSmqzUIW-LQ2K-Wf5rR0QBvpBwEbE-oTLlGGEMUOWaZ3kPLmzmLAvKjCWFGYjqKeAt5e4cDvpGBl6p0x9PUGeHm0dSIqMRSi4iLRRbpV3pT9F_7HTmhZtel2hofhi5pYOrrYKGxW_A_vJQYw8byCAYkC-C7y-HVD9Tcjl83tBpiluP5kL63C3k7IeUvFY4FJadC6fhzms_pPMJVWSBsJjN5pmojScbYLVSzIPIThKfgx35Qj5UvFhVvo3JBbFBoqlKf2RAnzQ4P1dHLItJ2_yfWIbYaHvCrVGBRFtk1BaH9QOsiQCjWY4azM-O210C_zMNfqdqluUxQBBqNWV6qvLKjXp2cQNE1r8pXK133ikTqiKU6ffw"
+  "token": "{{token}}"
 }
+
+###
+GET {{uri}}/verify HTTP/1.1
+Authorization: Bearer {{token}}

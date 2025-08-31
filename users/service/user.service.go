@@ -2,12 +2,12 @@ package service
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/sing3demons/go-authorization/auth"
 	"github.com/sing3demons/go-authorization/users/model"
 	"github.com/sing3demons/go-authorization/users/repository"
 	"github.com/sing3demons/go-common-kp/kp/pkg/kp"
@@ -20,16 +20,12 @@ type UserService interface {
 	VerifyToken(ctx *kp.Context, token string) (map[string]any, error)
 }
 
-type AuthService interface {
-	GenerateJWT(header, payload any, privateKeyPEM string) (string, error)
-}
-
 type userService struct {
 	repo repository.UserRepository
-	auth AuthService
+	auth auth.AuthService
 }
 
-func NewUserService(repo repository.UserRepository, auth AuthService) UserService {
+func NewUserService(repo repository.UserRepository, auth auth.AuthService) UserService {
 	return &userService{repo, auth}
 }
 
@@ -116,18 +112,7 @@ func (s *userService) VerifyToken(ctx *kp.Context, token string) (map[string]any
 		return nil, err
 	}
 
-	publicKey, err := jwt.ParseRSAPublicKeyFromPEM(keyData)
-	if err != nil {
-		ctx.Log().AddField("Error", err.Error())
-		return nil, err
-	}
-
-	t, err := jwt.Parse(token, func(t *jwt.Token) (any, error) {
-		if _, ok := t.Method.(*jwt.SigningMethodRSA); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
-		}
-		return publicKey, nil
-	})
+	t, err := s.auth.VerifyJWT(token, string(keyData))
 	if err != nil {
 		ctx.Log().AddField("Error", err.Error())
 

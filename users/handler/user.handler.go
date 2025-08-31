@@ -132,10 +132,18 @@ func (s *userHandler) VerifyToken(ctx *kp.Context) error {
 
 	var validateError []string
 	if ctx.Method() == http.MethodGet {
-		token := ctx.Query().Get("token")
+		// token := ctx.Query().Get("token")
+		headers := ctx.Headers()
+		token := headers["Authorization"]
 		if token == "" {
 			validateError = append(validateError, "token is required")
 		}
+		// check Bearer
+		if !strings.HasPrefix(token, "Bearer ") {
+			validateError = append(validateError, "invalid token format")
+		}
+
+		req.Token = strings.TrimPrefix(token, "Bearer ")
 	} else if ctx.Method() == http.MethodPost {
 		if err := ctx.Bind(&req); err != nil {
 			validateError = append(validateError, err.Error())
