@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"github.com/sing3demons/go-common-kp/kp/pkg/logger"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type UserRepository interface {
@@ -20,11 +22,19 @@ type UserRepository interface {
 	FindUser(ctx *kp.Context, filter model.FilteredUser) (*model.User, error)
 }
 
-type userRepository struct {
-	col *mongo.Collection
+type ICollection interface {
+	InsertOne(ctx context.Context, document any, opts ...*options.InsertOneOptions) (*mongo.InsertOneResult, error)
+	Name() string
+	CountDocuments(ctx context.Context, filter any, opts ...*options.CountOptions) (int64, error)
+	FindOne(ctx context.Context, filter any, opts ...*options.FindOneOptions) *mongo.SingleResult
+	Find(ctx context.Context, filter any, opts ...*options.FindOptions) (*mongo.Cursor, error)
 }
 
-func NewUserRepository(col *mongo.Collection) UserRepository {
+type userRepository struct {
+	col ICollection
+}
+
+func NewUserRepository(col ICollection) UserRepository {
 	return &userRepository{col}
 }
 
@@ -176,7 +186,7 @@ func (r *userRepository) FindUser(ctx *kp.Context, filter model.FilteredUser) (*
 		MaskingField: "body.password",
 		MaskingType:  logger.Full,
 	}}
-	log.Info(logger.NewDBRequest(logger.QUERY, "insert user"), map[string]any{
+	log.Info(logger.NewDBRequest(logger.QUERY, "find user"), map[string]any{
 		"raw":        rawData,
 		"collection": r.col.Name(),
 		"method":     "FindOne",
